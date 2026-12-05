@@ -28,3 +28,19 @@ Continue building your app on:
 2. Deploy your chats from the v0 interface
 3. Changes are automatically pushed to this repository
 4. Vercel deploys the latest version from this repository
+
+## Local authentication configuration
+
+Copy `.env.example` to `.env.local`. Set the server-only `JWT_SECRET` to a
+cryptographically random signing secret of at least 32 bytes, for example the
+output of `openssl rand -hex 32`. Do not commit it or put it in a
+`NEXT_PUBLIC_*` variable. In a deployment use the same secret across instances
+and configure it in the deployment's private environment. Authentication cannot
+issue or accept tokens without this configuration. Replacing a previous signing
+secret invalidates tokens from the previous deployment; users must sign in again.
+
+The bundled sign-in and registration handlers are demonstrations, not a
+production identity service. They are available only under `pnpm dev`. A
+production build does not expose demo sign-in or registration, even when
+`JWT_SECRET` is configured. Connect a real identity provider before offering
+authentication in production.

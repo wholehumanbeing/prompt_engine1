@@ -1,7 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { signJwt } from "@/lib/auth/jwt-utils"
+import { JwtConfigurationError, signJwt } from "@/lib/auth/jwt-utils"
 
 export async function POST(request: NextRequest) {
+  // This demo does not validate credentials against an identity service.
+  // Do not expose it as authentication in a deployment built for production.
+  if (process.env.NODE_ENV !== "development") {
+    return NextResponse.json({ message: "Demo authentication is disabled." }, { status: 503 })
+  }
+
   try {
     const { email, password } = await request.json()
 
@@ -22,6 +28,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ message: "Invalid credentials." }, { status: 401 })
   } catch (error) {
+    if (error instanceof JwtConfigurationError) {
+      return NextResponse.json({ message: "Authentication is unavailable." }, { status: 503 })
+    }
     console.error("An unexpected error occurred during login:", error)
     return NextResponse.json({ message: "Internal Server Error" }, { status: 500 })
   }
